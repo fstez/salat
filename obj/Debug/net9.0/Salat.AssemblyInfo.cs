@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Salat")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+81bf0cebdbc49703b69d06923d0d1edcf82c7c2e")]
 [assembly: System.Reflection.AssemblyProductAttribute("Salat")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Salat")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

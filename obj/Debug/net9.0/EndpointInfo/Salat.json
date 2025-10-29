@@ -305,9 +305,6 @@
           "foodId": {
             "type": "integer",
             "format": "int32"
-          },
-          "food": {
-            "$ref": "#/components/schemas/Food"
           }
         },
         "additionalProperties": false

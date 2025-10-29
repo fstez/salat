@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
-
+using System.Text.Json.Serialization;
 namespace Salat.Models;
 
 public class FoodComponent
@@ -14,6 +14,7 @@ public class FoodComponent
     public FoodItem? FoodItem { get; set; }
 
     public int FoodId { get; set; }
+    [JsonIgnore]
     public Food? Food { get; set; }
 
     public double ProteinGrams() => QuantityGrams * (FoodItem?.ProteinPct ?? 0) / 100.0;

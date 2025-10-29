@@ -21,20 +21,33 @@ public class SalatController : ControllerBase
     [HttpPost("fooditem")]
     public async Task<IActionResult> AddFoodItem(FoodItem item)
     {
-        if (item.SumPct > 100) return BadRequest("Protsentide summa ei tohi ületada 100");
+        if (item.ProteinPct + item.FatPct + item.CarbsPct > 100)
+            return BadRequest("Protsentide summa ei tohi ületada 100%.");
+
+        var exists = await _db.FoodItems.AnyAsync(x => x.Name == item.Name);
+        if (exists) return Conflict($"FoodItem '{item.Name}' already exists.");
+
         _db.FoodItems.Add(item);
         await _db.SaveChangesAsync();
         return Ok(item);
     }
 
+
     // Создать рецепт (toit)
     [HttpPost("food")]
     public async Task<IActionResult> CreateFood([FromBody] Food food)
     {
+        if (string.IsNullOrWhiteSpace(food.Name))
+            return BadRequest("Name is required.");
+
+        var exists = await _db.Foods.AnyAsync(x => x.Name == food.Name);
+        if (exists) return Conflict($"Food with name '{food.Name}' already exists.");
+
         _db.Foods.Add(food);
         await _db.SaveChangesAsync();
-        return Ok(food);
+        return CreatedAtAction(nameof(GetFoods), new { id = food.Id }, food);
     }
+
 
     // Добавить компонент в рецепт
     [HttpPost("food/{foodId}/component")]
@@ -55,8 +68,10 @@ public class SalatController : ControllerBase
     [HttpGet("food/{id}/macros")]
     public async Task<IActionResult> Macros(int id, [FromQuery] double? scale)
     {
-        var f = await _db.Foods.Include(x => x.Components).ThenInclude(c => c.FoodItem)
-                               .FirstOrDefaultAsync(x => x.Id == id);
+        var f = await _db.Foods
+            .Include(x => x.Components).ThenInclude(c => c.FoodItem)
+            .FirstOrDefaultAsync(x => x.Id == id);
+
         if (f == null) return NotFound();
 
         var total = new
@@ -67,10 +82,15 @@ public class SalatController : ControllerBase
             carbs = f.TotalCarbsGrams()
         };
 
-        if (scale is null) return Ok(total);
+        if (scale is null) return Ok(new { total });
+
         var (factor, list) = f.ScaleTo(scale.Value);
-        return Ok(new { total, scaleTo = scale, factor, list });
+        // Вернём простой массив объектов
+        var scaled = list.Select(x => new { item = x.item, grams = x.grams }).ToList();
+
+        return Ok(new { total, scaleTo = scale, factor, list = scaled });
     }
+
     [HttpGet("fooditems")]
     public async Task<IEnumerable<FoodItem>> GetFoodItems() =>
     await _db.FoodItems.OrderBy(x => x.Name).ToListAsync();

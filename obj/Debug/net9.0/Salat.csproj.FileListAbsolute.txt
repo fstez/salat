@@ -141,3 +141,4 @@ C:\Users\opilane\source\repos\Salat\Salat\obj\Debug\net9.0\staticwebassets.upToD
 C:\Users\opilane\source\repos\Salat\Salat\bin\Debug\net9.0\salat-frontend\package-lock.json
 C:\Users\opilane\source\repos\Salat\Salat\bin\Debug\net9.0\salat-frontend\package.json
 C:\Users\opilane\source\repos\Salat\Salat\bin\Debug\net9.0\salat-frontend\public\manifest.json
+C:\Users\opilane\source\repos\salat\Salat\obj\Debug\net9.0\Salat.sourcelink.json

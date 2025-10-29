@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Salat.Data;
 using Salat.Models;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +9,11 @@ builder.Services.AddDbContext<SalatDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("Default") ??
                      "Server=(localdb)\\MSSQLLocalDB;Database=SalatDb;Trusted_Connection=True;"));
 builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(o =>
+{
+    o.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    o.JsonSerializerOptions.WriteIndented = true;
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -17,7 +23,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<SalatDbContext>();
-    db.Database.Migrate();
+    db.Database.EnsureCreated();
 
     if (!db.FoodItems.Any())
     {
